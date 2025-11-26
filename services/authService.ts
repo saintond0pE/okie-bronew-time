@@ -4,7 +4,9 @@ import {
   createUserWithEmailAndPassword,
   signOut,
   updateProfile,
-  User as FirebaseUser
+  User as FirebaseUser,
+  GoogleAuthProvider,
+  signInWithPopup
 } from 'firebase/auth';
 import { auth } from '../firebaseConfig';
 import { User } from '../types';
@@ -50,6 +52,17 @@ export const logout = async (): Promise<void> => {
     await signOut(auth);
   } catch (error) {
     console.error("Logout error:", error);
+    throw error;
+  }
+};
+
+export const signInWithGoogle = async (): Promise<User> => {
+  try {
+    const provider = new GoogleAuthProvider();
+    const userCredential = await signInWithPopup(auth, provider);
+    return mapUser(userCredential.user);
+  } catch (error) {
+    console.error("Google Sign-In error:", error);
     throw error;
   }
 };

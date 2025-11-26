@@ -1,11 +1,12 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { User } from '../types';
-import { login, register } from '../services/authService';
+import { login, register, signInWithGoogle } from '../services/authService';
 import Spinner from '../components/Spinner';
 import { LoginMode } from '../App';
 import { CanvasLogo } from '../components/icons/CanvasLogo';
 import { SparkleTransition } from '../components/SparkleTransition';
+import { GoogleIcon } from '../components/icons/GoogleIcon';
 
 interface LoginPageProps {
   onLoginSuccess: (user: User) => void;
@@ -59,6 +60,26 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, initialMode, head
 
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed');
+      setIsLoading(false);
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    setError('');
+    setIsLoading(true);
+    try {
+      const user = await signInWithGoogle();
+      // Login successful, start animation sequence
+      if (buttonRef.current && headerIconRef?.current) {
+        setStartRect(buttonRef.current.getBoundingClientRect());
+        setEndRect(headerIconRef.current.getBoundingClientRect());
+        setPendingUser(user);
+        setShowSparkles(true);
+      } else {
+        onLoginSuccess(user);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Google authentication failed');
       setIsLoading(false);
     }
   };
@@ -184,6 +205,23 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, initialMode, head
             >
               {isLoading ? <Spinner size="sm" /> : (isSignup ? 'Get Started' : 'Sign In')}
               {!isLoading && <span className="text-lg">→</span>}
+            </button>
+
+            <div className="flex items-center gap-4 my-2">
+              <div className="h-px flex-1 bg-white/10"></div>
+              <span className="text-sm text-gray-500">or</span>
+              <div className="h-px flex-1 bg-white/10"></div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleGoogleLogin}
+              disabled={isLoading}
+              className="group w-full py-3.5 px-4 bg-white hover:bg-gray-50 text-gray-900 font-bold rounded-xl transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 relative overflow-hidden"
+            >
+              <div className="absolute inset-0 bg-gradient-to-r from-gray-100 to-white opacity-0 group-hover:opacity-100 transition-opacity" />
+              <GoogleIcon className="w-5 h-5 relative z-10" />
+              <span className="relative z-10">Continue with Google</span>
             </button>
           </form>
 
